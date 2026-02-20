@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>Hematologia</title>
+    <!-- Favicon de gota de sangue -->
+    <link rel="icon" type="image/png" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23ff0000'%3E%3Cpath d='M12 2C12 2 6 10 6 14c0 3.31 2.69 6 6 6s6-2.69 6-6c0-4-6-12-6-12z'/%3E%3C/svg%3E">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #8b0000 0%, #b22222 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 10px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Imagens de fundo relacionadas à hematologia */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" opacity="0.1"%3E%3Ccircle cx="20" cy="20" r="8" fill="%23ff0000"/%3E%3Ccircle cx="80" cy="30" r="5" fill="%23ff4444"/%3E%3Ccircle cx="40" cy="70" r="10" fill="%23ff6666"/%3E%3Ccircle cx="70" cy="80" r="6" fill="%23ff8888"/%3E%3Ccircle cx="10" cy="90" r="7" fill="%23ffaaaa"/%3E%3C/svg%3E'),
+                url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" opacity="0.1"%3E%3Cpath d="M50 50 L70 70 L50 90 L30 70 Z" fill="%23cc0000"/%3E%3Cpath d="M150 120 L170 140 L150 160 L130 140 Z" fill="%23dd0000"/%3E%3C/svg%3E'),
+                repeating-linear-gradient(45deg, transparent, transparent 50px, rgba(255,0,0,0.03) 50px, rgba(255,0,0,0.03) 100px);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Glóbulos vermelhos animados - ajustados para mobile */
+        .blood-cell {
+            position: fixed;
+            width: clamp(20px, 5vw, 30px);
+            height: clamp(20px, 5vw, 30px);
+            background: rgba(255, 0, 0, 0.15);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 0;
+            animation: float 20s infinite linear;
+        }
+
+        .blood-cell:nth-child(1) { top: 10%; left: 5%; width: clamp(30px, 6vw, 40px); height: clamp(30px, 6vw, 40px); animation-duration: 25s; }
+        .blood-cell:nth-child(2) { top: 70%; left: 85%; width: clamp(40px, 8vw, 60px); height: clamp(40px, 8vw, 60px); animation-duration: 30s; }
+        .blood-cell:nth-child(3) { top: 30%; left: 95%; width: clamp(25px, 5vw, 35px); height: clamp(25px, 5vw, 35px); animation-duration: 22s; }
+        .blood-cell:nth-child(4) { top: 80%; left: 15%; width: clamp(35px, 6vw, 45px); height: clamp(35px, 6vw, 45px); animation-duration: 28s; }
+        .blood-cell:nth-child(5) { top: 50%; left: 50%; width: clamp(40px, 7vw, 55px); height: clamp(40px, 7vw, 55px); animation-duration: 35s; }
+
+        @keyframes float {
+            from { transform: translateY(0) rotate(0deg); }
+            to { transform: translateY(-100vh) rotate(360deg); }
+        }
+
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background: rgba(255, 245, 245, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(139, 0, 0, 0.3);
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+            position: relative;
+            z-index: 1;
+            border: 2px solid rgba(255, 99, 71, 0.3);
+            margin: 10px;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #8b0000 0%, #b22222 100%);
+            color: white;
+            padding: clamp(15px, 4vw, 30px);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '🩸';
+            position: absolute;
+            font-size: clamp(60px, 15vw, 100px);
+            opacity: 0.1;
+            right: -20px;
+            bottom: -30px;
+            transform: rotate(15deg);
+        }
+
+        .header h1 {
+            font-size: clamp(1.8em, 6vw, 2.5em);
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+            word-break: break-word;
+        }
+
+        .header p {
+            font-size: clamp(0.9em, 3vw, 1.1em);
+            opacity: 0.9;
+            padding: 0 10px;
+        }
+
+        .main-content {
+            padding: clamp(15px, 4vw, 30px);
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Estilos do Cadastro */
+        .cadastro-section {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 15px;
+            padding: clamp(15px, 4vw, 25px);
+            margin-bottom: 30px;
+            box-shadow: 0 5px 15px rgba(139, 0, 0, 0.1);
+            border: 1px solid #ffcdcd;
+        }
+
+        .cadastro-section h2 {
+            color: #8b0000;
+            margin-bottom: 20px;
+            font-size: clamp(1.2em, 4vw, 1.5em);
+            border-bottom: 2px solid #8b0000;
+            padding-bottom: 10px;
+            word-break: break-word;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #8b0000;
+            font-weight: 600;
+            font-size: clamp(0.9em, 3vw, 1em);
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: clamp(10px, 3vw, 12px);
+            border: 2px solid #ffcdcd;
+            border-radius: 8px;
+            font-size: clamp(14px, 4vw, 1em);
+            transition: all 0.3s;
+            appearance: none;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #8b0000;
+            box-shadow: 0 0 0 3px rgba(139, 0, 0, 0.1);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #8b0000 0%, #b22222 100%);
+            color: white;
+            border: none;
+            padding: clamp(10px, 3vw, 12px) clamp(20px, 5vw, 30px);
+            border-radius: 8px;
+            font-size: clamp(1em, 4vw, 1.1em);
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            width: 100%;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(139, 0, 0, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Estilos do Quiz */
+        .quiz-section {
+            display: none;
+            margin-top: 20px;
+        }
+
+        .quiz-header {
+            display: flex;
+            flex-direction: row;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding: clamp(10px, 3vw, 15px);
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 10px;
+            border: 1px solid #ffcdcd;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .user-info {
+            font-weight: 600;
+            color: #8b0000;
+            font-size: clamp(0.9em, 3vw, 1em);
+            word-break: break-word;
+        }
+
+        .progress {
+            background: #ffe0e0;
+            padding: 5px clamp(10px, 3vw, 15px);
+            border-radius: 20px;
+            font-size: clamp(0.8em, 2.5vw, 0.9em);
+            color: #8b0000;
+            border: 1px solid #ffcdcd;
+            white-space: nowrap;
+        }
+
+        /* Carrossel */
+        .carousel-container {
+            position: relative;
+            min-height: clamp(300px, 50vh, 350px);
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 15px;
+            padding: clamp(15px, 4vw, 20px);
+            box-shadow: 0 5px 15px rgba(139, 0, 0, 0.1);
+            overflow: hidden;
+            border: 1px solid #ffcdcd;
+        }
+
+        .carousel-slide {
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+
+        .carousel-slide.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0.4; }
+            to { opacity: 1; }
+        }
+
+        .question-text {
+            font-size: clamp(1.1em, 4vw, 1.3em);
+            color: #8b0000;
+            margin-bottom: clamp(15px, 4vw, 25px);
+            font-weight: 600;
+            line-height: 1.5;
+            text-align: center;
+            padding: clamp(10px, 3vw, 15px);
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 10px;
+            border-left: 5px solid #8b0000;
+            word-break: break-word;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: clamp(8px, 2vw, 12px);
+            margin-bottom: 20px;
+        }
+
+        .option {
+            background: white;
+            border: 2px solid #ffcdcd;
+            border-radius: 8px;
+            padding: clamp(12px, 3vw, 15px);
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: clamp(0.9em, 3vw, 1em);
+            color: #8b0000;
+            word-break: break-word;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .option:hover {
+            background: #fff0f0;
+            border-color: #8b0000;
+            transform: translateX(5px);
+        }
+
+        .option:active {
+            transform: translateX(2px);
+        }
+
+        .option.correct {
+            background: #4caf50;
+            color: white;
+            border-color: #4caf50;
+        }
+
+        .option.incorrect {
+            background: #f44336;
+            color: white;
+            border-color: #f44336;
+        }
+
+        .option.disabled {
+            pointer-events: none;
+            opacity: 0.7;
+        }
+
+        .carousel-controls {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 25px;
+            gap: 10px;
+        }
+
+        .carousel-btn {
+            background: linear-gradient(135deg, #8b0000 0%, #b22222 100%);
+            color: white;
+            border: none;
+            padding: clamp(10px, 3vw, 12px) clamp(15px, 4vw, 30px);
+            border-radius: 8px;
+            font-size: clamp(0.9em, 3vw, 1em);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            min-width: clamp(90px, 25vw, 120px);
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .carousel-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(139, 0, 0, 0.4);
+        }
+
+        .carousel-btn:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        .carousel-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+            background: #999;
+            transform: none;
+        }
+
+        .carousel-btn.next-unanswered {
+            background: #999;
+            cursor: not-allowed;
+            opacity: 0.5;
+        }
+
+        .warning-message {
+            text-align: center;
+            color: #8b0000;
+            font-size: clamp(0.8em, 2.5vw, 0.9em);
+            margin-top: 10px;
+            font-style: italic;
+            display: none;
+            padding: 0 10px;
+        }
+
+        .warning-message.show {
+            display: block;
+        }
+
+        .score {
+            text-align: center;
+            margin-top: 20px;
+            font-size: clamp(1.1em, 4vw, 1.2em);
+            color: #8b0000;
+            font-weight: 600;
+            padding: clamp(8px, 2vw, 10px);
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 8px;
+            word-break: break-word;
+        }
+
+        .reset-btn {
+            background: linear-gradient(135deg, #cc0000 0%, #990000 100%);
+            margin-top: 15px;
+        }
+
+        .question-number {
+            display: inline-block;
+            background: #8b0000;
+            color: white;
+            padding: 5px clamp(10px, 3vw, 15px);
+            border-radius: 20px;
+            font-size: clamp(0.8em, 2.5vw, 0.9em);
+            margin-bottom: 15px;
+        }
+
+        /* Media queries para ajustes específicos */
+        @media (max-width: 480px) {
+            body {
+                padding: 5px;
+            }
+            
+            .container {
+                margin: 5px;
+                border-radius: 15px;
+            }
+            
+            .quiz-header {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .progress {
+                width: 100%;
+                text-align: center;
+            }
+            
+            .carousel-controls {
+                flex-direction: column;
+            }
+            
+            .carousel-btn {
+                width: 100%;
+            }
+            
+            .option {
+                padding: 12px;
+            }
+        }
+
+        @media (max-width: 320px) {
+            .header h1 {
+                font-size: 1.5em;
+            }
+            
+            .question-text {
+                font-size: 1em;
+            }
+            
+            .option {
+                padding: 10px;
+                font-size: 0.85em;
+            }
+        }
+
+        @media (min-width: 1200px) {
+            .container {
+                max-width: 900px;
+            }
+        }
+
+        /* Ajustes para telas muito largas */
+        @media (min-width: 1600px) {
+            .container {
+                max-width: 1000px;
+            }
+        }
+
+        /* Garantir que o conteúdo não transborde */
+        img, svg {
+            max-width: 100%;
+            height: auto;
+        }
+
+        /* Melhorar acessibilidade em telas táteis */
+        @media (hover: none) and (pointer: coarse) {
+            .btn:hover,
+            .option:hover,
+            .carousel-btn:hover {
+                transform: none;
+            }
+            
+            .btn:active,
+            .option:active,
+            .carousel-btn:active {
+                opacity: 0.8;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Elementos decorativos de células sanguíneas -->
+    <div class="blood-cell"></div>
+    <div class="blood-cell"></div>
+    <div class="blood-cell"></div>
+    <div class="blood-cell"></div>
+    <div class="blood-cell"></div>
+
+    <div class="container">
+        <div class="header">
+            <h1>🩸 Hematologia</h1>
+            <p>Explore o fascinante mundo das células sanguíneas</p>
+        </div>
+
+        <div class="main-content">
+            <!-- Seção de Cadastro -->
+            <div class="cadastro-section" id="cadastroSection">
+                <h2>📝 Cadastro</h2>
+                <div class="form-group">
+                    <label for="nomeCompleto">Nome Completo:</label>
+                    <input type="text" id="nomeCompleto" placeholder="Digite seu nome completo" required>
+                </div>
+                <button class="btn" id="btnCadastrar">Entrar no Quiz</button>
+            </div>
+
+            <!-- Seção do Quiz -->
+            <div class="quiz-section" id="quizSection">
+                <div class="quiz-header">
+                    <span class="user-info" id="userName"></span>
+                    <span class="progress" id="progress">Questão 1/20</span>
+                </div>
+
+                <div class="carousel-container" id="carouselContainer">
+                    <!-- As perguntas serão inseridas aqui via JavaScript -->
+                </div>
+
+                <div class="carousel-controls">
+                    <button class="carousel-btn" id="prevBtn" disabled>← Anterior</button>
+                    <button class="carousel-btn" id="nextBtn">Próxima →</button>
+                </div>
+                
+                <div class="warning-message" id="warningMessage">
+                    ⚠️ Responda a pergunta atual para continuar
+                </div>
+
+                <div class="score" id="score">Acertos: 0/20</div>
+                
+                <button class="btn reset-btn" id="resetQuizBtn">Novo Quiz</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Banco de perguntas sobre hematologia
+        const perguntasBanco = [
+            {
+                pergunta: "Qual é a principal função das hemácias?",
+                opcoes: [
+                    "Transporte de oxigênio",
+                    "Defesa do organismo",
+                    "Coagulação sanguínea",
+                    "Produção de anticorpos"
+                ],
+                correta: 0
+            },
+            {
+                pergunta: "O que são leucócitos?",
+                opcoes: [
+                    "Glóbulos brancos",
+                    "Glóbulos vermelhos",
+                    "Plaquetas",
+                    "Plasma"
+                ],
+                correta: 0
+            },
+            {
+                pergunta: "Qual a função das plaquetas?",
+                opcoes: [
+                    "Coagulação sanguínea",
+                    "Transporte de gases",
+                    "Combate a infecções",
+                    "Transporte de nutrientes"
+                ],
+                correta: 0
+            },
+            {
+                pergunta: "O que significa hematopoiese?",
+                opcoes: [
+                    "Formação das células sanguíneas",
+                    "Destruição das hemácias",
+                    "Circulação do sangue",
+                    "Coagulação do sangue"
+                ],
+                correta: 0
+            },
+            {
+                pergunta: "Onde são produzidas as células sanguíneas?",
+                opcoes: [
+                    "Medula óssea",
+                    "Fígado",
+                    "Baço",
+                    "Rins"
+                ],
+                correta: 0
+            },
+            {
+                pergunta: "Qual a proteína responsável pelo transporte de oxigênio?",
+                opcoes: [
+                    "Hemoglobina",
+                    "Albumina",
+                    "Globulina",
+                    "Fibrinogênio"
+                ],
+                correta: 0
+            },
+            {
+                pergunta: "O que é anemia?",
+                opcoes: [
+                    "Redução de hemácias ou hemoglobina",
+                    "Aumento de leucócitos",
+                    "Redução de plaquetas",
+                    "Aumento do volume sanguíneo"
+                ],
+                correta: 0
+            },
+            {
+                pergunta: "Qual o tipo sanguíneo considerado doador universal?",
+                opcoes: [
+                    "O negativo",
+                    "AB positivo",
+                    "A positivo",
+                    "B negativo"
+                ],
+                correta: 0
+            },
+            {
+                pergunta: "O que é leucemia?",
+                opcoes: [
+                    "Câncer dos glóbulos brancos",
+                    "Deficiência de ferro",
+                    "Excesso de hemácias",
+                    "Doença das plaquetas"
+                ],
+                correta: 0
+            },
+            {
+                pergunta: "Qual a função do plasma sanguíneo?",
+                opcoes: [
+                    "Transportar nutrientes e hormônios",
+                    "Produzir anticorpos",
+                    "Coagular o sangue",
+                    "Transportar oxigênio"
+                ],
+                correta: 0
+            },
+            {
+                pergunta: "O que são eritrócitos?",
+                opcoes: [
+                    "Hemácias",
+                    "Leucócitos",
+                    "Plaquetas",
+                    "Linfócitos"
+                ],
+                correta: 0
+            },
+            {
+                pergunta: "Qual a vida média de uma hemácia?",
+                opcoes: [
+                    "120 dias",
+                    "30 dias",
+                    "1 ano",
+                    "7 dias"
+                ],
+                correta: 0
+            },
+            {
+                pergunta: "O que é hemofilia?",
+                opcoes: [
+                    "Doença hemorrágica hereditária",
+                    "Excesso de ferro no sangue",
+                    "Infecção sanguínea",
+                    "Aumento de glóbulos vermelhos"
+                ],
+                correta: 0
+            },
+            {
+                pergunta: "Qual célula sanguínea é responsável pela imunidade?",
+                opcoes: [
+                    "Leucócitos",
+                    "Hemácias",
+                    "Plaquetas",
+                    "Eritrócitos"
+                ],
+                correta: 0
+            },
+            {
+                pergunta: "O que significa hematócrito?",
+                opcoes: [
+                    "Porcentagem de hemácias no sangue",
+                    "Número de leucócitos",
+                    "Quantidade de plaquetas",
+                    "Volume plasmático"
+                ],
+                correta: 0
+            },
+            {
+                pergunta: "Qual a principal função dos linfócitos?",
+                opcoes: [
+                    "Produção de anticorpos",
+                    "Transporte de oxigênio",
+                    "Coagulação",
+                    "Fagocitose"
+                ],
+                correta: 0
+            },
+            {
+                pergunta: "O que é trombocitopenia?",
+                opcoes: [
+                    "Redução de plaquetas",
+                    "Aumento de hemácias",
+                    "Redução de leucócitos",
+                    "Aumento de linfócitos"
+                ],
+                correta: 0
+            },
+            {
+                pergunta: "Qual a cor do sangue arterial?",
+                opcoes: [
+                    "Vermelho vivo",
+                    "Vermelho escuro",
+                    "Azul",
+                    "Roxo"
+                ],
+                correta: 0
+            },
+            {
+                pergunta: "O que é policitemia?",
+                opcoes: [
+                    "Aumento de hemácias",
+                    "Redução de plaquetas",
+                    "Aumento de leucócitos",
+                    "Redução de hemoglobina"
+                ],
+                correta: 0
+            },
+            {
+                pergunta: "Qual exame avalia as células sanguíneas?",
+                opcoes: [
+                    "Hemograma",
+                    "Raio-X",
+                    "Ultrassom",
+                    "Ressonância"
+                ],
+                correta: 0
+            }
+        ];
+
+        // Variáveis globais
+        let perguntasAtuais = [];
+        let respostasUsuario = new Array(20).fill(null);
+        let pontuacao = 0;
+        let currentSlide = 0;
+        let usuarioCadastrado = false;
+
+        // Função para embaralhar e selecionar 20 perguntas
+        function selecionarPerguntas() {
+            const embaralhadas = [...perguntasBanco].sort(() => Math.random() - 0.5);
+            perguntasAtuais = embaralhadas.slice(0, 20);
+            respostasUsuario = new Array(20).fill(null);
+            pontuacao = 0;
+            currentSlide = 0;
+            atualizarScore();
+        }
+
+        // Função para verificar se a pergunta atual foi respondida
+        function perguntaAtualRespondida() {
+            return respostasUsuario[currentSlide] !== null;
+        }
+
+        // Função para atualizar estado do botão próximo
+        function atualizarBotaoProximo() {
+            const nextBtn = document.getElementById('nextBtn');
+            const warningMsg = document.getElementById('warningMessage');
+            
+            if (!perguntaAtualRespondida() && currentSlide < 19) {
+                nextBtn.disabled = true;
+                nextBtn.classList.add('next-unanswered');
+                warningMsg.classList.add('show');
+            } else {
+                nextBtn.disabled = false;
+                nextBtn.classList.remove('next-unanswered');
+                warningMsg.classList.remove('show');
+            }
+            
+            if (currentSlide === 19) {
+                nextBtn.disabled = true;
+            }
+        }
+
+        // Função para renderizar o carrossel
+        function renderizarCarrossel() {
+            const container = document.getElementById('carouselContainer');
+            let html = '';
+
+            perguntasAtuais.forEach((pergunta, index) => {
+                const respostaSelecionada = respostasUsuario[index];
+                const isActive = index === currentSlide ? 'active' : '';
+
+                html += `
+                    <div class="carousel-slide ${isActive}" data-slide="${index}">
+                        <div class="question-number">Questão ${index + 1} de 20</div>
+                        <div class="question-text">${pergunta.pergunta}</div>
+                        <div class="options">
+                `;
+
+                pergunta.opcoes.forEach((opcao, optIndex) => {
+                    let optionClass = 'option';
+                    
+                    if (respostaSelecionada !== null) {
+                        if (optIndex === pergunta.correta) {
+                            optionClass += ' correct';
+                        } else if (optIndex === respostaSelecionada && optIndex !== pergunta.correta) {
+                            optionClass += ' incorrect';
+                        }
+                        optionClass += ' disabled';
+                    }
+
+                    html += `
+                        <div class="${optionClass}" onclick="responderPergunta(${index}, ${optIndex})">
+                            ${opcao}
+                        </div>
+                    `;
+                });
+
+                html += `
+                        </div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+            atualizarBotoes();
+            atualizarBotaoProximo();
+            document.getElementById('progress').textContent = `Questão ${currentSlide + 1}/20`;
+        }
+
+        // Função para responder pergunta
+        window.responderPergunta = function(perguntaIndex, opcaoIndex) {
+            if (respostasUsuario[perguntaIndex] !== null) return;
+
+            respostasUsuario[perguntaIndex] = opcaoIndex;
+            
+            if (opcaoIndex === perguntasAtuais[perguntaIndex].correta) {
+                pontuacao++;
+            }
+
+            atualizarScore();
+            renderizarCarrossel();
+            atualizarBotaoProximo();
+
+            // Verificar se todas foram respondidas
+            if (respostasUsuario.every(r => r !== null)) {
+                setTimeout(() => {
+                    alert(`Parabéns! Você completou o quiz! Pontuação final: ${pontuacao}/20`);
+                }, 100);
+            }
+        };
+
+        // Função para atualizar pontuação
+        function atualizarScore() {
+            document.getElementById('score').textContent = `Acertos: ${pontuacao}/20`;
+        }
+
+        // Função para atualizar botões de navegação
+        function atualizarBotoes() {
+            document.getElementById('prevBtn').disabled = currentSlide === 0;
+        }
+
+        // Navegação do carrossel
+        document.getElementById('prevBtn').addEventListener('click', () => {
+            if (currentSlide > 0) {
+                currentSlide--;
+                renderizarCarrossel();
+                atualizarBotaoProximo();
+            }
+        });
+
+        document.getElementById('nextBtn').addEventListener('click', () => {
+            if (perguntaAtualRespondida() && currentSlide < 19) {
+                currentSlide++;
+                renderizarCarrossel();
+                atualizarBotaoProximo();
+            }
+        });
+
+        // Cadastro
+        document.getElementById('btnCadastrar').addEventListener('click', () => {
+            const nome = document.getElementById('nomeCompleto').value.trim();
+            
+            if (nome === '') {
+                alert('Por favor, digite seu nome completo!');
+                return;
+            }
+
+            usuarioCadastrado = true;
+            document.getElementById('cadastroSection').style.display = 'none';
+            document.getElementById('quizSection').style.display = 'block';
+            document.getElementById('userName').textContent = `👤 ${nome}`;
+            
+            selecionarPerguntas();
+            renderizarCarrossel();
+        });
+
+        // Reset do quiz
+        document.getElementById('resetQuizBtn').addEventListener('click', () => {
+            selecionarPerguntas();
+            renderizarCarrossel();
+        });
+
+        // Verificar Enter no input
+        document.getElementById('nomeCompleto').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                document.getElementById('btnCadastrar').click();
+            }
+        });
+
+        // Inicialização
+        selecionarPerguntas();
+    </script>
+</body>
+</html>
