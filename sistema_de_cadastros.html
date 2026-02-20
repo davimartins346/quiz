@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registros</title>
+    <!-- Favicon de gota de sangue -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23ff3333'%3E%3Cpath d='M12 2.5L12 2.5C12 2.5 12 2.5 12 2.5C12 2.5 18 10 18 14C18 17.87 14.87 21 11 21C7.13 21 4 17.87 4 14C4 10 12 2.5 12 2.5Z' /%3E%3C/svg%3E">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #8b0000, #b22222);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            color: white;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .tabela-container {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: #8b0000;
+            color: white;
+        }
+
+        th {
+            padding: 15px;
+            text-align: left;
+            font-size: 1em;
+        }
+
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #ffcdcd;
+        }
+
+        tr:hover {
+            background: #fff5f5;
+        }
+
+        .nota {
+            font-weight: bold;
+            color: #8b0000;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.85em;
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .vazio {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        .total {
+            background: #f8f9fa;
+            padding: 15px;
+            text-align: right;
+            border-top: 2px solid #ffcdcd;
+            font-weight: bold;
+            color: #8b0000;
+        }
+
+        .btn-recarga {
+            display: block;
+            width: 200px;
+            margin: 20px auto 0;
+            padding: 10px;
+            background: white;
+            border: none;
+            border-radius: 8px;
+            color: #8b0000;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-recarga:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .info-box {
+            background: #fff3cd;
+            color: #856404;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            text-align: center;
+            border: 1px solid #ffeeba;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📊 Resultados do Quiz de Hematologia</h1>
+        
+        <div class="info-box" id="infoBox">
+            💾 Dados armazenados localmente no seu navegador
+        </div>
+        
+        <div class="tabela-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Nome</th>
+                        <th>Email</th>
+                        <th>Data/Hora</th>
+                        <th>Nota</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="tabela-corpo">
+                    <tr>
+                        <td colspan="5" class="vazio">
+                            Carregando resultados...
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <div class="total" id="total-alunos">Total de alunos: 0</div>
+        </div>
+
+        <div style="display: flex; gap: 10px; justify-content: center; margin-top: 20px;">
+            <button class="btn-recarga" onclick="carregarRegistros()">
+                🔄 Atualizar Lista
+            </button>
+            
+            <button class="btn-recarga" onclick="adicionarRegistroTeste()" style="background: #28a745; color: white;">
+                ➕ Adicionar Teste
+            </button>
+            
+            <button class="btn-recarga" onclick="limparTodosRegistros()" style="background: #dc3545; color: white;">
+                🗑️ Limpar Tudo
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Chave para armazenar no localStorage
+        const STORAGE_KEY = 'quiz_hematologia_registros';
+
+        // Carregar registros ao abrir a página
+        document.addEventListener('DOMContentLoaded', carregarRegistros);
+
+        function carregarRegistros() {
+            const tbody = document.getElementById('tabela-corpo');
+            const totalSpan = document.getElementById('total-alunos');
+            
+            // Buscar registros do localStorage
+            const registros = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+            
+            if (registros.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="vazio">
+                            📭 Nenhum registro encontrado<br>
+                            <small style="color: #999;">Faça o quiz primeiro ou clique em "Adicionar Teste"</small>
+                        </td>
+                    </tr>
+                `;
+                totalSpan.textContent = 'Total de alunos: 0';
+                return;
+            }
+
+            // Ordenar por data (mais recente primeiro)
+            registros.sort((a, b) => new Date(b.data) - new Date(a.data));
+
+            // Montar tabela
+            let html = '';
+            registros.forEach(reg => {
+                html += `
+                    <tr>
+                        <td>${reg.nome}</td>
+                        <td>${reg.email}</td>
+                        <td>${reg.data}</td>
+                        <td class="nota">${reg.pontuacao}/20</td>
+                        <td>
+                            <span class="status ${reg.status === 'Concluído' ? 'status-completed' : ''}">
+                                ${reg.pontuacao === 20 ? '✅ Concluído' : '⏳ Incompleto'}
+                            </span>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            tbody.innerHTML = html;
+            totalSpan.textContent = `Total de alunos: ${registros.length}`;
+        }
+
+        // Função para adicionar registro de teste (simula alguém fazendo o quiz)
+        function adicionarRegistroTeste() {
+            const nomes = ['João Silva', 'Maria Oliveira', 'Pedro Santos', 'Ana Costa', 'Carlos Lima'];
+            const sobrenomes = ['Souza', 'Ferreira', 'Rodrigues', 'Almeida', 'Pereira'];
+            
+            const nomeCompleto = nomes[Math.floor(Math.random() * nomes.length)] + ' ' + 
+                                sobrenomes[Math.floor(Math.random() * sobrenomes.length)];
+            
+            const email = nomeCompleto.toLowerCase().replace(' ', '.') + '@email.com';
+            
+            // Gerar data atual formatada
+            const data = new Date();
+            const dataFormatada = data.toLocaleDateString('pt-BR') + ' ' + 
+                                data.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+            
+            // Gerar pontuação aleatória (entre 10 e 20)
+            const pontuacao = Math.floor(Math.random() * 11) + 10;
+            
+            const novoRegistro = {
+                nome: nomeCompleto,
+                email: email,
+                data: dataFormatada,
+                pontuacao: pontuacao,
+                respostas: new Array(20).fill(0) // Simula respostas
+            };
+
+            // Buscar registros existentes
+            const registros = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+            
+            // Adicionar novo registro
+            registros.push(novoRegistro);
+            
+            // Salvar no localStorage
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(registros));
+            
+            // Recarregar tabela
+            carregarRegistros();
+            
+            alert('✅ Registro de teste adicionado com sucesso!');
+        }
+
+        // Função para limpar todos os registros
+        function limparTodosRegistros() {
+            if (confirm('Tem certeza que deseja limpar TODOS os registros?')) {
+                localStorage.removeItem(STORAGE_KEY);
+                carregarRegistros();
+                alert('🗑️ Todos os registros foram removidos!');
+            }
+        }
+
+        // Função para exportar dados (opcional)
+        function exportarCSV() {
+            const registros = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+            
+            if (registros.length === 0) {
+                alert('Nenhum registro para exportar');
+                return;
+            }
+
+            let csv = 'Nome,Email,Data,Pontuação,Status\n';
+            
+            registros.forEach(reg => {
+                const status = reg.pontuacao === 20 ? 'Concluído' : 'Incompleto';
+                csv += `"${reg.nome}",${reg.email},${reg.data},${reg.pontuacao},${status}\n`;
+            });
+            
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `resultados_quiz_${new Date().toLocaleDateString()}.csv`;
+            a.click();
+        }
+    </script>
+</body>
+</html>
